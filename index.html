@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Můj šatník</title>
+<meta name="apple-mobile-web-app-title" content="Můj šatník">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="claude:search" content="Virtuální šatník: fotky oblečení se rozpoznají, vyčistí a třídí podle barev. Skládá outfity podle počasí v Čerčanech a ukládá oblíbené.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a1430;--card:#132250;--line:#2a3d78;--ink:#eef2ff;--mute:#9fb0dc;--acc:#6ea8ff;--on:#08112a;box-sizing:border-box;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root.light{--bg:#f3f5fb;--card:#fff;--line:#dde2ef;--ink:#10193a;--mute:#5d6786;--acc:#1f3f91;--on:#fff;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 'Bricolage Grotesque',system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:14px 14px 110px}
+header{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:14px}
+h1{font-size:1.6rem;margin:0;flex:1}h2{margin:20px 0 8px}
+.logo{background:var(--acc);color:var(--on);border-radius:12px;width:44px;height:44px;display:grid;place-items:center}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button,select,input,.up{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 13px;cursor:pointer;max-width:100%}
+input[type=text],input[type=search]{width:100%;cursor:text;margin-top:6px}
+.go,.chips .on{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:800}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;display:grid;justify-items:center;border:0;background:none;color:var(--mute);padding:2px;font-size:.8rem}
+nav .on{color:var(--ink);font-weight:800}
+.row,.chips{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.chips{flex-wrap:nowrap;overflow-x:auto}.chips button{flex:none;border-radius:99px}
+#stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+#stats div,.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+#stats small{display:block}#stats b{font-size:1.8rem}
+#wx{background:linear-gradient(135deg,#2b56b8,#142552);color:#fff;border-radius:22px;padding:18px}#wx small,#wx a{color:#dbe4ff}
+#temp{font-size:4rem;font-weight:800;line-height:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;position:relative}
+.card.wash img{opacity:.4}
+.icons{position:absolute;top:8px;right:8px;display:grid;gap:6px}
+.icons button{width:38px;height:38px;padding:0;border-radius:50%;background:#fff;color:#1f3f91;display:grid;place-items:center}
+.icons [aria-pressed=true]{background:#1f3f91;color:#fff}
+.info{padding:10px}.dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid var(--mute)}
+summary{cursor:pointer;margin-top:6px;color:var(--acc)}
+img{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:10px}
+.card>img{border-radius:0}
+.fit{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px;max-width:560px;margin-bottom:8px}
+.box{margin-bottom:10px}label.s{margin-right:6px;white-space:nowrap}label.s input{width:auto}
+p,small{color:var(--mute)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px;text-align:center}.cal button{padding:6px 0;border-radius:8px}
+.look{position:relative;aspect-ratio:3/4;max-width:360px;margin:0 auto 8px;background:#fff;border-radius:14px;overflow:hidden;isolation:isolate}
+.look img{position:absolute;background:none;border-radius:0;mix-blend-mode:multiply}
+.look .l-top{width:56%;left:22%;top:0}.look .l-bottom{width:56%;left:22%;top:36%}.look .l-shoes{width:34%;left:33%;top:74%}.look .l-outer{width:42%;left:-3%;top:12%}.look .l-acc{width:26%;right:1%;top:3%}
+#me img{max-height:360px;aspect-ratio:auto;margin:8px auto;width:auto;max-width:100%}
+canvas.look{display:block;width:100%;height:auto;aspect-ratio:auto}
+button,.up,a.box{transition:transform .12s,filter .12s;-webkit-tap-highlight-color:transparent}
+button:active,.up:active,a.box:active{transform:scale(.93);filter:brightness(1.35)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><img src="data:image/png;base64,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" alt="" style="width:44px;height:44px;border-radius:12px"><h1>Můj šatník</h1><button id="theme" aria-label="Světlý / tmavý režim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z"/></svg></button></header>
+<nav></nav>
+<p id="msg" role="status"></p>
+<section id="home">
+ <div id="wx"><div id="temp">–</div><div id="desc">Načítám počasí v Benešově…</div><small id="src"></small>
+  <div class="row" style="margin:10px 0 0"><button id="reload">Obnovit počasí</button><input id="man" type="number" placeholder="°C ručně" aria-label="Teplota ručně" style="width:110px"></div></div>
+ <h2>Fit na dnešek</h2><div class="chips" id="occ"></div><div id="today"></div><p id="why"></p>
+ <!--e-->
+ <div class="row"><button class="go" id="gen">Generovat fit</button><button id="worn">Dnes to mám na sobě</button></div>
+ <h2>Fit na zítra</h2><button id="plan">Připravit na zítra</button><div id="tmr"></div>
+ </section>
+<section id="up" hidden>
+ <label class="up box" style="display:block;text-align:center;padding:40px">Nahrát fotky<input id="file" type="file" accept="image/*" multiple hidden></label>
+ <p>Nahraj klidně všechno najednou. Nejlíp dopadne fotka jednoho kusu položeného na jednobarevném podkladu. Pozadí se odstraní a kus se vycentruje, pak Claude odhadne popis. Zkontroluj ho v Šatníku.</p>
+</section>
+<div class="box" id="backup" hidden><b>Záloha šatníku</b><p>Stáhni si zálohu a v nové aplikaci ji nahraj.</p><button id="exp">Stáhnout zálohu</button> <label class="up">Nahrát zálohu<input id="imp" type="file" accept=".json" hidden></label></div>
+<section id="closet" hidden>
+ <div id="stats"></div>
+ <input id="q" type="search" placeholder="Hledat podle názvu, barvy, značky…" aria-label="Hledat">
+ <div class="row" style="margin-top:10px"><select id="fc" aria-label="Barva"></select><select id="fs" aria-label="Velikost"></select><select id="ft" aria-label="Druh"></select><select id="fz" aria-label="Období"></select></div>
+ <div class="row"><button id="redo">Sjednotit pozadí starých fotek</button></div>
+ <div class="chips" id="cats"></div><div class="chips" id="stat"></div>
+ <div class="grid" id="items"></div>
+</section>
+<section id="inspo" hidden><h2>Co nosí ostatní</h2><p>Otevře se Pinterest s pánskými outfity.</p><div class="grid" id="links"></div></section>
+<section id="fits" hidden><div id="cal" class="box"></div><h2>Oblíbené</h2><div id="list"></div></section>
+</main>
+<script>
+const CATS={top:'Vršek',bottom:'Spodek',shoes:'Boty',outer:'Bunda',acc:'Doplněk'},SEASONS=['jaro','léto','podzim','zima'],OCC=['casual','streetwear','škola/práce','night out','rande','formal','sport'];
+let occ='',log={},month=new Date(),day='';
+const dk=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const pics=ids=>`<canvas class="look" width="490" height="660" data-ids="${ids.join()}" role="img" aria-label="Celý fit"></canvas>`;
+const cuts=new Map();
+function cutout(src){if(!cuts.has(src))cuts.set(src,(async()=>{const im=new Image();im.src=src;await im.decode();const w=im.width,h=im.height,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0);
+ const g=x.getImageData(0,0,w,h),d=g.data,seen=new Uint8Array(w*h),q=[];const add=p=>{if(p>=0&&p<w*h&&!seen[p]&&Math.min(d[p*4],d[p*4+1],d[p*4+2])>243){seen[p]=1;q.push(p)}};
+ for(let i=0;i<w;i++){add(i);add(w*(h-1)+i)}for(let j=0;j<h;j++){add(j*w);add(j*w+w-1)}
+ for(let k=0;k<q.length;k++){const p=q[k];d[p*4+3]=0;if(p%w)add(p-1);if(p%w<w-1)add(p+1);add(p-w);add(p+w)}
+ let a=w,b=h,e=0,f=0;for(let p=0;p<w*h;p++)if(!seen[p]&&Math.min(d[p*4],d[p*4+1],d[p*4+2])<244){const px=p%w,py=p/w|0;a=Math.min(a,px);e=Math.max(e,px);b=Math.min(b,py);f=Math.max(f,py)}
+ if(e-a<20||f-b<20){a=b=0;e=w-1;f=h-1}x.putImageData(g,0,0);return{c,a,b,w:e-a+1,h:f-b+1}})());return cuts.get(src)}
+async function paint(cv){const list=cv.dataset.ids.split(',').map(id=>items.find(i=>i.id===id)).filter(Boolean),x=cv.getContext('2d');
+ const got={};for(const i of list)got[i.cat]=await cutout(i.img);
+ const size=(o,w,h)=>{const s=Math.min(w/o.w,h/o.h);return[o.w*s,o.h*s]};
+ const cx=got.outer?140:245,pos=[];let y=30;
+ for(const k of['top','bottom','shoes']){const o=got[k];if(!o)continue;const[w,h]=size(o,k==='shoes'?180:250,240);pos.push([o,cx-w/2,y,w,h]);y+=h+14}
+ const end=Math.max(y-14,270);
+ if(got.outer){const[w,h]=size(got.outer,250,240);pos.push([got.outer,345-w/2,(30+end-h)/2,w,h])}
+ if(got.acc){const[w,h]=size(got.acc,100,100);pos.push([got.acc,425-w/2,30,w,h])}
+ cv.height=Math.round(end+30);for(const[o,px,py,w,h]of pos)x.drawImage(o.c,o.a,o.b,o.w,o.h,px,py,w,h)}
+new MutationObserver(()=>document.querySelectorAll('canvas.look:not([data-done])').forEach(c=>{c.dataset.done=1;paint(c).catch(()=>{})})).observe(document.querySelector('main'),{childList:true,subtree:true});
+function calendar(){const y=month.getFullYear(),m=month.getMonth(),off=(new Date(y,m,1).getDay()+6)%7;let h=`<div class="row"><button data-month="-1" aria-label="Předchozí měsíc">‹</button><b>${month.toLocaleDateString('cs',{month:'long',year:'numeric'})}</b><button data-month="1" aria-label="Další měsíc">›</button></div><div class="cal">${['po','út','st','čt','pá','so','ne'].map(x=>`<small>${x}</small>`).join('')}${'<span></span>'.repeat(off)}`;
+ for(let n=1;n<=new Date(y,m+1,0).getDate();n++){const k=dk(new Date(y,m,n));h+=`<button data-day="${k}"${k===day?' class="go"':''}>${n}${log[k]?' •':''}</button>`}
+ h+='</div>';if(day)h+=(log[day]?pics(log[day]):'<p>Na tenhle den nic zapsaného.</p>')+(today&&day<=dk(new Date())?`<button data-wear="${day}">Zapsat aktuální fit na tento den</button>`:'');$('cal').innerHTML=h}
+async function stylist(btn){
+ if(!sample)return say('Stylista tady není dostupný, použij Jiný outfit.');
+ const s=season(),pool=items.filter(i=>(!i.seasons.length||i.seasons.includes(s)));
+ if(!pool.some(i=>i.cat==='top')||!pool.some(i=>i.cat==='bottom'))return say('Chybí vršek nebo spodek pro tohle počasí.');
+ btn.disabled=true;$('why').textContent='Stylista vybírá…';
+ try{const r=await sample.json(`Jsi zkušený módní stylista (streetwear, casual, formal, night out, sport). Vyber nejlepší outfit. Řeš barevnou harmonii, siluetu, vrstvení, příležitost a počasí. Příležitost: ${occ||'běžný den'}. Teplota v Čerčanech: ${temp===null?'neznámá':temp+' °C'}, období ${s}. Právě jeden top a jeden bottom, volitelně jedny shoes, outer, acc. Mimo léto a pod 20 °C přidej bundu nebo vestu (cat outer), pokud v seznamu je. Vyber jen z tohoto seznamu: ${JSON.stringify(pool.map(i=>({id:i.id,cat:i.cat,name:i.name,desc:i.desc,brand:i.brand,color:cname(i.color),styles:i.occ})))} Vrať jen JSON {"ids":[...],"why":"2 věty česky proč to funguje, případně co v šatníku chybí"}`,{cache:false});
+  const seen=new Set(),f=pool.filter(i=>r.ids.includes(i.id)&&!seen.has(i.cat)&&seen.add(i.cat));
+  if(!seen.has('top')||!seen.has('bottom'))throw 0;if(banned().includes(key(idsOf(f)))){btn.disabled=false;return generate()}today=f;planned=false;store('last',key(idsOf(f)));
+  if(!fits.some(x=>x.ids.length===f.length&&f.every(i=>x.ids.includes(i.id))))fits.unshift({ids:f.map(i=>i.id),t:Date.now(),fav:false});
+  persist();render();$('why').textContent=String(r.why)}
+ catch(e){$('why').textContent='Výběr se nepovedl, zkus to znovu.'}
+ btn.disabled=false}
+const TYPES={'Tričko':'top','Košile':'top','Mikina':'top','Svetr':'top','Kalhoty':'bottom','Džíny':'bottom','Tepláky':'bottom','Kraťasy':'bottom','Bunda':'outer','Kabát':'outer','Vesta':'outer','Boty':'shoes','Doplněk':'acc'};
+const GUESS={'Tričko':/trič|triko|tílko/i,'Košile':/košil/i,'Mikina':/mikin/i,'Svetr':/svetr|rolák/i,'Džíny':/džín|rifl|jean/i,'Tepláky':/teplák|jogger/i,'Kraťasy':/kraťas|šort/i,'Kalhoty':/kalhot|chino/i,'Vesta':/vest/i,'Kabát':/kabát/i,'Bunda':/bund/i};
+const typeOf=i=>TYPES[i.type]===i.cat?i.type:Object.keys(GUESS).find(k=>TYPES[k]===i.cat&&GUESS[k].test(i.name||''))||{top:'Tričko',bottom:'Kalhoty',outer:'Bunda',shoes:'Boty',acc:'Doplněk'}[i.cat];
+const $=id=>document.getElementById(id),say=t=>$('msg').textContent=t;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let items=[],fits=[],today=null,temp=null,onlyFav=false,db,ready=false,sample=null;
+
+async function exportData(){const data=JSON.stringify({items,fits,log});
+ try{const dl=window.claude&&await claude.use('downloads');if(dl)return await dl.save({filename:'satnik-zaloha.json',data});
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='satnik-zaloha.json';a.click()}catch(e){say('Zálohu se nepodařilo stáhnout.')}}
+const INSPO=['streetwear','casual','night out','formal','zimní','letní','old money','sport'];
+const TABS={closet:'Šatník',home:'Generátor',fits:'Fity',inspo:'Inspo',up:'Přidat'},ICONS={"inspo":"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 .1 0",'home': 'M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z', 'closet': 'M4 4h16v16H4zM12 4v16', 'fits': 'M6 3h12v18l-6-4-6 4z', 'up': 'M12 5v14M5 12h14'};
+document.querySelector('nav').innerHTML=Object.entries(TABS).map(([k,v])=>`<button data-tab="${k}"${k==='home'?' class="on"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>${v}</button>`).join('');
+let cat='',status='';const opened=new Set();
+const chips=(id,key,o,v)=>$(id).innerHTML=Object.entries(o).map(([k,l])=>`<button data-${key}="${k}"${k===v?' class="on"':''}>${l}</button>`).join('');
+try{if(localStorage.getItem('light'))document.documentElement.className='light'}catch(e){}
+const open=()=>new Promise((ok,no)=>{const r=indexedDB.open('satnik',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>ok(r.result);r.onerror=no});
+const get=k=>new Promise((ok,no)=>{const r=db.transaction('s').objectStore('s').get(k);r.onsuccess=()=>ok(r.result);r.onerror=no});
+function persist(){if(!ready)return;try{const t=db.transaction('s','readwrite'),s=t.objectStore('s');s.put(items,'items');s.put(fits.filter(f=>f.fav),'fits');s.put(log,'log');t.onabort=t.onerror=()=>say('Uložení se nepovedlo, úložiště je možná plné.')}catch(e){say('Data se nepodařilo uložit.')}}
+
+function hsl(h){const[r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m,l=(M+m)/2;
+ let H=0;if(d)H=M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4;return{h:H*60,l,d,neutral:d<.18||l<.18||l>.85}}
+function cname(x){const{h,l,d}=hsl(x);if(l<.18)return'černá';if(l>.82)return'bílá';if(d<.13)return'šedá';
+ if(h<15||h>=345)return'červená';if(h<45)return l<.45?'hnědá':d<.4?'béžová':'oranžová';if(h<70)return d<.4?'béžová':'žlutá';if(h<170)return'zelená';if(h<255)return'modrá';if(h<300)return'fialová';return'růžová'}
+const rank=i=>{const c=hsl(i.color);return c.neutral?1000+c.l*100:(c.h+15)%360};
+
+// vystřižení z pozadí, smazání drobností kolem a vycentrování
+async function read(file){
+ const url=URL.createObjectURL(file),im=new Image();im.src=url;await im.decode();URL.revokeObjectURL(url);
+ const k=Math.min(1,600/Math.max(im.width,im.height)),w=Math.round(im.width*k),h=Math.round(im.height*k),c=document.createElement('canvas');c.width=w;c.height=h;
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
+ const img=x.getImageData(0,0,w,h),d=img.data,N=w*h,edge=[];
+ for(let i=0;i<w;i++)edge.push(i,N-1-i);for(let j=0;j<h;j++)edge.push(j*w,j*w+w-1);
+ const bg=[0,1,2].map(n=>edge.map(p=>d[p*4+n]).sort((a,b)=>a-b)[edge.length>>1]);
+ const state=new Uint8Array(N),near=p=>Math.hypot(d[p*4]-bg[0],d[p*4+1]-bg[1],d[p*4+2]-bg[2])<42;
+ const nb=p=>[p%w?p-1:-1,p%w<w-1?p+1:-1,p-w,p+w<N?p+w:-1];
+ const flood=(start,ok,mark)=>{const q=[];for(const p of start)if(!state[p]&&ok(p)){state[p]=mark;q.push(p)}
+  for(let i=0;i<q.length;i++)for(const n of nb(q[i]))if(n>=0&&!state[n]&&ok(n)){state[n]=mark;q.push(n)}return q};
+ flood(edge,near,1);
+ const parts=[];for(let p=0;p<N;p++)if(!state[p])parts.push(flood([p],()=>true,2));
+ const big=Math.max(0,...parts.map(a=>a.length)),keep=big>N*.03?parts.filter(a=>a.length>big*.08):[];
+ let x0=w,y0=h,x1=0,y1=0;const sum=[0,0,0];let n=0;
+ const mask=new Uint8Array(N);
+ for(const a of keep)for(const p of a){mask[p]=1;const px=p%w,py=p/w|0;x0=Math.min(x0,px);x1=Math.max(x1,px);y0=Math.min(y0,py);y1=Math.max(y1,py);for(let j=0;j<3;j++)sum[j]+=d[p*4+j];n++}
+ if(n){const src=d.slice();for(let p=0;p<N;p++){if(!mask[p]){d[p*4+3]=0;continue}const px=p%w,py=p/w|0;if(px<1||py<1||px>w-2||py>h-2)continue;
+   for(let j=0;j<3;j++){const v=[];for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const q=p+a*w+b;v.push(src[(mask[q]?q:p)*4+j])}d[p*4+j]=v.sort((a,b)=>a-b)[4]}}x.putImageData(img,0,0)}else{x0=y0=0;x1=w-1;y1=h-1;for(let p=0;p<N;p++){for(let j=0;j<3;j++)sum[j]+=d[p*4+j];n++}}
+ const o=document.createElement('canvas');o.width=o.height=500;const y=o.getContext('2d');y.fillStyle='#fff';y.fillRect(0,0,500,500);y.shadowColor='rgba(10,20,48,.14)';y.shadowBlur=14;y.shadowOffsetY=6;
+ const bw=x1-x0+1,bh=y1-y0+1,s=440/Math.max(bw,bh);y.filter='brightness(1.03) contrast(1.04)';y.drawImage(c,x0,y0,bw,bh,(500-bw*s)/2,(500-bh*s)/2,bw*s,bh*s);
+ return{img:o.toDataURL('image/jpeg',.82),color:'#'+sum.map(v=>Math.round(v/n).toString(16).padStart(2,'0')).join('')};
+}
+const toBlob=u=>{const b=atob(u.split(',')[1]);return new Blob([Uint8Array.from(b,c=>c.charCodeAt(0))],{type:'image/jpeg'})};
+
+async function recognize(it){
+ if(!sample)return say('Automatické rozpoznání funguje jen ve verzi otevřené přes odkaz v Claude.');
+ try{const r=await sample.json(`Na fotce je kus oblečení nebo boty. Vrať jen JSON: {"cat":"top|bottom|shoes|outer|acc (bunda, kabát i vesta patří do outer)","type":"přesně jedno z ${Object.keys(TYPES).join(', ')}","name":"druh česky, např. mikina, triko","desc":"krátký popis česky","brand":"značka jen pokud je jasně vidět logo nebo nápis, jinak prázdné","size":"velikost jen pokud je čitelná, jinak prázdné","seasons":["jaro","léto","podzim","zima"] jen vhodná období,"occ":pole vhodných z ${JSON.stringify(OCC)}}`,{images:[toBlob(it.img)]});
+  if(CATS[r.cat])it.cat=r.cat;if(TYPES[r.type]){it.type=r.type;it.cat=TYPES[r.type]}for(const f of['name','desc','brand','size'])if(r[f]&&!it[f])it[f]=String(r[f]);
+  if(Array.isArray(r.seasons))it.seasons=r.seasons.filter(s=>SEASONS.includes(s));if(Array.isArray(r.occ))it.occ=r.occ.filter(o=>OCC.includes(o));persist();render()}
+ catch(e){say('Rozpoznání se nepovedlo, zkus to u kusu znovu nebo údaje vyplň ručně.')}
+}
+
+function season(t=temp){const m=new Date().getMonth();if(t!==null){if(t>=20)return'léto';if(t<7)return'zima'}return m>=2&&m<=7?'jaro':'podzim'}
+function score(a){let n=0;const c=a.map(i=>hsl(i.color));c.forEach((p,i)=>c.slice(i+1).forEach(q=>{let d=Math.abs(p.h-q.h);d=Math.min(d,360-d);n+=p.neutral||q.neutral?(Math.abs(p.l-q.l)>.2?2:1):d<35||d>150?1:-3}));return n/Math.max(1,a.length*(a.length-1)/2)}
+const key=a=>[...a].sort().join(),idsOf=f=>f.map(i=>i.id);
+let planned=false,tmr=null;try{tmr=JSON.parse(localStorage.getItem('tmr'))}catch(e){}
+const store=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+function banned(){const y=new Date();y.setDate(y.getDate()-1);let last;try{last=localStorage.getItem('last')}catch(e){}
+ return[today&&key(idsOf(today)),last,log[dk(y)]&&key(log[dk(y)])].filter(Boolean)}
+function pick(t,s,ban,rnd){
+ const pool=items.filter(i=>!(typeOf(i)==='Kraťasy'&&(t===null?s!=='léto':t<18))&&(!i.seasons.length||i.seasons.includes(s))&&(!occ||!i.occ.length||i.occ.includes(occ)));
+ const by=c=>{const p=pool.filter(i=>i.cat===c);return c==='shoes'&&!p.length?items.filter(i=>i.cat===c):p};if(!by('top').length||!by('bottom').length)return null;
+ const coat=s!=='léto'&&(t===null||t<15||(t<20&&Math.random()<.6));
+ const tries=[];for(let n=0;n<300;n++){const f=[];for(const c in CATS){const p=by(c);if(!p.length)continue;
+   if(c==='outer'&&!coat)continue;if(c==='acc'&&Math.random()<.5)continue;f.push(p[Math.random()*p.length|0])}
+  tries.push({f,s:score(f)+Math.random()*.6})}
+ return tries.sort(rnd?()=>Math.random()-.5:(a,b)=>b.s-a.s).find(x=>!ban.includes(key(idsOf(x.f))))?.f||null}
+function keep(f){const ids=idsOf(f);if(!fits.some(x=>key(x.ids)===key(ids))){fits.unshift({ids,t:Date.now(),fav:false});const old=fits.filter(x=>!x.fav).slice(40);fits=fits.filter(x=>!old.includes(x))}store('last',key(ids));persist()}
+function generate(rnd){planned=false;$('why').textContent='';const f=pick(temp,season(),banned(),rnd===true);
+ if(f){today=f;keep(f);say('')}else if(items.length)say('Jiný fit pro tohle počasí a příležitost už poskládat nejde, přidej další kusy.');render()}
+function editor(f,w){return`<div class="box"><b>Uprav si ho</b>${Object.entries(CATS).map(([c,l])=>{const o=items.filter(i=>i.cat===c),sel=f.find(i=>i.cat===c);return o.length?`<label style="display:block;margin-top:6px">${l} <select data-swap="${c}" data-w="${w}">${c==='top'||c==='bottom'?'':'<option value="">bez</option>'}${o.map(i=>`<option value="${i.id}"${sel===i?' selected':''}>${esc(i.name||l)} · ${cname(i.color)}</option>`).join('')}</select></label>`:c==='shoes'?'<p>Boty chybí. U bot v Šatníku nastav kategorii Boty.</p>':''}).join('')}</div>`}
+const find=ids=>ids.map(id=>items.find(i=>i.id===id)).filter(Boolean);
+function showTmr(){const d=new Date();d.setDate(d.getDate()+1);const f=tmr&&tmr.date===dk(d)?find(tmr.ids):[];
+ $('tmr').innerHTML=f.length?`<p>${tmr.t===null?'Předpověď se nenačetla, vybráno podle ročního období.':'Zítra v Benešově kolem '+Math.round(tmr.t)+' °C.'}</p>${pics(tmr.ids)}${editor(f,'tmr')}`:''}
+async function tomorrow(btn){btn.disabled=true;$('tmr').innerHTML='<p>Zjišťuju předpověď…</p>';const d=new Date();d.setDate(d.getDate()+1);let t=null;
+ try{if(!window.claude){const j=await(await fetch('https://api.open-meteo.com/v1/forecast?latitude=49.78&longitude=14.69&daily=temperature_2m_max,temperature_2m_min&timezone=Europe%2FPrague&forecast_days=2')).json();t=(j.daily.temperature_2m_max[1]+j.daily.temperature_2m_min[1])/2}
+  else if(sample&&(await sample.limits()).webSearch){const r=await sample.json(`Vyhledej předpověď počasí pro Benešov (Středočeský kraj) na ${d.toLocaleDateString('cs')}. Vrať jen JSON {"temp":denní teplota ve °C jako číslo, nebo null}`,{webSearch:true});if(typeof r.temp==='number')t=r.temp}}catch(e){}
+ const f=pick(t,season(t),today?[key(idsOf(today))]:[]);btn.disabled=false;
+ if(!f){tmr=null;$('tmr').innerHTML='<p>Na zítra nejde poskládat jiný fit než dnešní, přidej další kusy.</p>';return}
+ tmr={date:dk(d),ids:idsOf(f),t};store('tmr',JSON.stringify(tmr));showTmr()}
+const fitHtml=f=>{const a=f.ids.map(id=>items.find(i=>i.id===id)).filter(Boolean);return`<div class="box">${pics(f.ids)}<small>${a.map(i=>esc(i.name||CATS[i.cat])).join(' · ')}</small><br><button data-fav="${f.t}" aria-pressed="${f.fav}">${f.fav?'♥ V oblíbených':'♡ Do oblíbených'}</button></div>`};
+function options(el,label,vals){const v=el.value;el.innerHTML=`<option value="">${label}</option>`+[...new Set(vals.filter(Boolean))].map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');el.value=v}
+function render(){
+ const cur=today&&fits.find(f=>f.ids.join()===today.map(i=>i.id).join())||today&&fits.find(f=>f.ids.length===today.length&&today.every(i=>f.ids.includes(i.id)));
+ showTmr();$('today').innerHTML=cur?fitHtml(cur)+editor(today,'today'):'<p>Nahraj aspoň jeden vršek a spodek vhodný pro tohle počasí a příležitost.</p>';
+ options($('fc'),'Barva',items.map(i=>cname(i.color)));options($('fs'),'Velikost',items.map(i=>i.size));options($('ft'),'Druh',items.map(i=>i.name));
+ const q=$('q').value.toLowerCase();
+ options($('fz'),'Všechna období',SEASONS);
+ chips('cats','cat',{'':'Vše',...Object.fromEntries(Object.keys(TYPES).map(k=>[k,k]))},cat);chips('stat','st',{'':'Vše',fav:'Oblíbené'},status);
+ $('stats').innerHTML=[['Celkem kusů',items.length],['Oblíbené fity',fits.filter(f=>f.fav).length]].map(([l,v])=>`<div><small>${l}</small><b>${v}</b></div>`).join('');
+ $('items').innerHTML=items.filter(i=>(!cat||typeOf(i)===cat)&&(!status||(status==='ok'?!i.wash:i[status]))&&(!$('fz').value||i.seasons.includes($('fz').value))&&(!$('fc').value||cname(i.color)===$('fc').value)&&(!$('fs').value||i.size===$('fs').value)&&(!$('ft').value||i.name===$('ft').value)&&[i.name,i.desc,i.brand,i.size,cname(i.color),typeOf(i)].join(' ').toLowerCase().includes(q))
+ .sort((a,b)=>rank(a)-rank(b)).map(i=>`<div class="card" data-id="${i.id}"><img src="${i.img}" alt="${esc(i.name)}">
+ <div class="icons"><button data-heart="${i.id}" aria-pressed="${!!i.fav}" aria-label="Oblíbené"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/></svg></button></div>
+ <div class="info"><b>${esc(i.name||CATS[i.cat])}</b><br><span class="dot" style="background:${esc(i.color)}"></span> <small>${cname(i.color)} · ${typeOf(i)}${i.size?' · '+esc(i.size):''}<br>${esc(i.brand)} ${i.seasons.join(', ')}</small>
+ <details${opened.has(i.id)?' open':''}><summary>Upravit</summary><select data-f="type" aria-label="Kategorie">${Object.keys(TYPES).map(k=>`<option${k===typeOf(i)?' selected':''}>${k}</option>`).join('')}</select> <input type="color" data-f="color" value="${esc(i.color)}" aria-label="Barva" style="padding:2px;width:44px">
+ ${[['name','Co to je'],['brand','Značka'],['size','Velikost'],['desc','Popis']].map(([k,p])=>`<input type="text" data-f="${k}" value="${esc(i[k])}" placeholder="${p}" aria-label="${p}">`).join('')}
+ <div>${SEASONS.map(s=>`<label class="s"><input type="checkbox" data-s="${s}"${i.seasons.includes(s)?' checked':''}>${s}</label>`).join('')}</div>
+ <div>${OCC.map(o=>`<label class="s"><input type="checkbox" data-o="${o}"${i.occ.includes(o)?' checked':''}>${o}</label>`).join('')}</div>
+ <button data-ai="${i.id}">Rozpoznat</button> <button data-del="${i.id}">Smazat</button></details></div></div>`).join('')||'<p>Nic tu není. Kusy přidáš tlačítkem Přidat.</p>';
+ chips('occ','occ',{'':'Cokoliv',...Object.fromEntries(OCC.map(o=>[o,o]))},occ);calendar();
+ $('list').innerHTML=fits.filter(f=>f.fav).map(fitHtml).join('')||'<p>Zatím žádné oblíbené fity.</p>';
+}
+
+async function weather(force){
+ let w;try{w=JSON.parse(localStorage.getItem('wx-benesov'))}catch(e){}
+ const show=w=>{temp=w.temp;$('temp').textContent=Math.round(w.temp)+' °C';$('desc').textContent=`Benešov: ${w.desc}`;$('src').innerHTML=`Zjištěno v ${new Date(w.t).toLocaleTimeString('cs',{hour:'2-digit',minute:'2-digit'})}, orientačně z webu. `+(/^https:\/\//.test(w.url)?`<a href="${esc(w.url)}" target="_blank" rel="noopener">Zdroj</a>`:'')};
+ if(w&&!force&&Date.now()-w.t<36e5){show(w);return}
+ weather.last=Date.now();
+ if(!window.claude)try{const j=await(await fetch('https://api.open-meteo.com/v1/forecast?latitude=49.78&longitude=14.69&current=temperature_2m,precipitation')).json();
+  w={temp:j.current.temperature_2m,desc:j.current.precipitation>0?'prší nebo sněží':'bez srážek',url:'https://open-meteo.com/',t:Date.now()};try{localStorage.setItem('wx-benesov',JSON.stringify(w))}catch(e){}show(w);planned||generate();return}catch(e){}
+ try{if(!sample||!(await sample.limits()).webSearch)throw 0;
+  const r=await sample.json(`Vyhledej aktuální počasí v Benešově (Středočeský kraj, Česko). Teď je ${new Date().toLocaleString('cs')}. Vrať jen JSON {"temp":číslo ve °C,"desc":"krátce česky","url":"adresa zdroje"}. Když nenajdeš údaj z této hodiny, použij nejnovější dnešní údaj nebo předpověď. temp musí být číslo.`,{webSearch:true,cache:false});
+  if(typeof r.temp!=='number')throw 0;w={temp:r.temp,desc:String(r.desc),url:String(r.url),t:Date.now()};try{localStorage.setItem('wx-benesov',JSON.stringify(w))}catch(e){}show(w);planned||generate()}
+ catch(e){$('desc').textContent='Počasí v Benešově se nepodařilo načíst'+(e&&e.code?` (${e.code})`:'')+'. Zadej teplotu ručně.';temp=null;$('temp').textContent='–';$('src').textContent=''}
+}
+
+$('file').onchange=async e=>{if(!ready)return say('Počkej, šatník se ještě načítá.');const files=[...e.target.files];e.target.value='';let n=0,bad=0;
+ for(const f of files){say(`Zpracovávám ${++n} z ${files.length}…`);try{const it={id:Date.now()+'-'+n,cat:'top',seasons:[],occ:[],bg:1,...await read(f)};items.push(it);persist();render();await recognize(it)}catch(x){bad++}}
+ say(bad?`${bad} fotek nešlo otevřít, zkus JPG nebo PNG.`:'Hotovo, kusy najdeš v Šatníku.')};
+$('redo').onclick=async e=>{const old=items.filter(i=>!i.bg);if(!old.length)return say('Všechny fotky už nové pozadí mají.');e.target.disabled=true;let n=0,bad=0;
+ for(const i of old){say(`Upravuju ${++n} z ${old.length}…`);try{i.img=(await read(toBlob(i.img))).img;for(const k in i.views||{})i.views[k]=(await read(toBlob(i.views[k]))).img;i.bg=1;persist()}catch(x){bad++}}
+ e.target.disabled=false;render();say(bad?`${bad} fotek se upravit nepodařilo.`:'Hotovo.')};
+$('links').innerHTML=INSPO.map(x=>`<a class="box" style="text-align:center;text-decoration:none;color:var(--ink)" href="https://www.pinterest.com/search/pins/?q=${encodeURIComponent('pánský outfit '+x)}" target="_blank" rel="noopener"><b>${x}</b></a>`).join('');
+document.addEventListener('touchstart',()=>{},{passive:true});
+$('gen').onclick=generate;
+$('plan').onclick=e=>tomorrow(e.target);
+document.addEventListener('change',e=>{const c=e.target.dataset.swap,w=e.target.dataset.w;if(!c)return;
+ const list=w==='tmr'?find(tmr.ids):today,f=list.filter(i=>i.cat!==c),n=items.find(i=>i.id===e.target.value);if(n)f.push(n);
+ if(w==='tmr'){tmr.ids=idsOf(f);store('tmr',JSON.stringify(tmr))}else{today=f;keep(f);$('why').textContent=''}render()});$('exp').onclick=exportData;
+$('imp').onchange=async e=>{try{const b=JSON.parse(await e.target.files[0].text());
+ const ok=b.items.filter(i=>/^[\w-]+$/.test(i.id)&&/^data:image\/jpeg;base64,[\w+\/=]+$/.test(i.img)&&/^#[0-9a-f]{6}$/i.test(i.color)&&CATS[i.cat]&&!items.some(x=>x.id===i.id));
+ items.push(...ok.map(i=>({...i,seasons:i.seasons||[],occ:i.occ||[],views:Object.fromEntries(Object.entries(i.views||{}).filter(([k,v])=>/^[123]$/.test(k)&&/^data:image\/jpeg;base64,[\w+\/=]+$/.test(v)))})));
+ fits.push(...(b.fits||[]).filter(f=>Number.isFinite(f.t)&&!fits.some(x=>x.t===f.t)));log={...b.log,...log};persist();render();say(`Nahráno ${ok.length} kusů.`)}catch(x){say('Tenhle soubor není záloha šatníku.')}e.target.value=''};$('reload').onclick=()=>weather(true);
+$('man').onchange=e=>{if(e.target.value==='')return;temp=+e.target.value;$('temp').textContent=temp+' °C';$('desc').textContent='Teplota zadaná ručně';$('src').textContent='';generate()};
+for(const id of['q','fc','fs','ft','fz'])$(id).oninput=render;
+document.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.tab){for(const k in TABS)$(k).hidden=k!==d.tab;$('backup').hidden=d.tab!=='up';document.querySelectorAll('nav button').forEach(x=>x.className=x===b?'on':'')}
+ if(d.cat!==undefined){cat=d.cat;render()}
+ if(d.st!==undefined){status=d.st;render()}
+ if(d.heart||d.wash){const i=items.find(i=>i.id===(d.heart||d.wash)),k=d.heart?'fav':'wash';i[k]=!i[k];persist();render()}
+ if(b.id==='theme'){const l=document.documentElement.classList.toggle('light');try{localStorage.setItem('light',l?'1':'')}catch(e){}}
+ if(d.occ!==undefined){occ=d.occ;today=null;generate()}
+ if(d.month){month=new Date(month.getFullYear(),month.getMonth()+ +d.month,1);day='';render()}
+ if(d.day){day=d.day;render()}
+ if((d.wear||b.id==='worn')&&today){log[d.wear||dk(new Date())]=today.map(i=>i.id);persist();render();say('Zapsáno do kalendáře.')}
+ 
+ if(d.fav){const f=fits.find(f=>f.t==d.fav);f.fav=!f.fav;persist();render()}
+ if(d.ai)recognize(items.find(i=>i.id===d.ai));
+ if(d.del){items=items.filter(i=>i.id!==d.del);fits=fits.filter(f=>!f.ids.includes(d.del));today=null;persist();render()}};
+document.addEventListener('toggle',e=>{const c=e.target.closest('[data-id]');if(c)opened[e.target.open?'add':'delete'](c.dataset.id)},true);
+document.addEventListener('change',e=>{const card=e.target.closest('[data-id]');if(!card)return;const i=items.find(x=>x.id===card.dataset.id),d=e.target.dataset;
+ if(d.s)i.seasons=e.target.checked?[...i.seasons,d.s]:i.seasons.filter(s=>s!==d.s);else if(d.o)i.occ=e.target.checked?[...i.occ,d.o]:i.occ.filter(o=>o!==d.o);else if(d.f){i[d.f]=e.target.value;if(d.f==='type')i.cat=TYPES[i.type]}persist();render()});
+
+(async()=>{
+ try{db=await open();items=(await get('items')||[]).map(i=>({seasons:[],occ:[],...i}));
+  fits=await get('fits')||(await get('saved')||[]).map((ids,n)=>({ids,t:Date.now()-n,fav:true}));log=await get('log')||{};ready=true}
+ catch(e){say('Úložiště není dostupné, data po zavření zmizí.');ready=true}
+ render();
+ try{sample=window.claude?await claude.use('sample'):null}catch(e){}
+ 
+ if(tmr&&tmr.date===dk(new Date())){const f=find(tmr.ids);if(f.length&&!banned().includes(key(tmr.ids))){today=f;planned=true;keep(f);render()}}
+ await weather();if(!today)generate();
+ setInterval(()=>{let w;try{w=JSON.parse(localStorage.getItem('wx-benesov'))}catch(e){}if(!document.hidden&&Date.now()-Math.max(w?.t||0,weather.last||0)>36e5)weather()},60000);
+})();
+</script>
+</body>
+</html>
